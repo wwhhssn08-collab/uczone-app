@@ -29,10 +29,53 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
           npx cap init UCZone com.uczone.app --web-dir=www || true
           npx cap add android || true
           npx cap sync android
+
+      - name: Configure AdMob App ID in Android
+        run: |
+          python3 -c '
+          import xml.etree.ElementTree as ET, os
+
+          strings_path = "android/app/src/main/res/values/strings.xml"
+          os.makedirs(os.path.dirname(strings_path), exist_ok=True)
+          if os.path.exists(strings_path):
+              tree = ET.parse(strings_path)
+              root = tree.getroot()
+          else:
+              root = ET.Element("resources")
+              tree = ET.ElementTree(root)
+
+          found_app_id = False
+          for elem in root.findall("string"):
+              if elem.get("name") == "admob_app_id":
+                  elem.text = "ca-app-pub-2083193294855950~3796439348"
+                  found_app_id = True
+          if not found_app_id:
+              s = ET.SubElement(root, "string", name="admob_app_id")
+              s.text = "ca-app-pub-2083193294855950~3796439348"
+          tree.write(strings_path, encoding="utf-8", xml_declaration=True)
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          ET.register_namespace("", "http://schemas.android.com/apk/res/android")
+          android_ns = "{http://schemas.android.com/apk/res/android}"
+          m_tree = ET.parse(manifest_path)
+          m_root = m_tree.getroot()
+          app = m_root.find("application")
+          if app is not None:
+              exists = False
+              for md in app.findall("meta-data"):
+                  if md.get(android_ns + "name") == "com.google.android.gms.ads.APPLICATION_ID":
+                      md.set(android_ns + "value", "@string/admob_app_id")
+                      exists = True
+              if not exists:
+                  md = ET.SubElement(app, "meta-data")
+                  md.set(android_ns + "name", "com.google.android.gms.ads.APPLICATION_ID")
+                  md.set(android_ns + "value", "@string/admob_app_id")
+          m_tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          '
 
       - name: Build Debug APK
         run: |
