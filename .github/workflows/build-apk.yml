@@ -3,7 +3,8 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -16,19 +17,22 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          distribution: "temurin"
+          java-version: "21"
 
-      - name: Install dependencies and sync Capacitor
+      - name: Prepare web assets and Capacitor
         run: |
-          npm install
+          mkdir -p www
+          cp index.html www/
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init UCZone com.uczone.app --web-dir=www || true
           npx cap add android || true
-          npm run build
+          npx cap sync android
 
       - name: Build Debug APK
         run: |
