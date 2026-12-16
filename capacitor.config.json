@@ -1,5 +1,10 @@
 {
   "appId": "com.uczone.app",
   "appName": "UCZone",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "AdMob": {
+      "androidAppId": "ca-app-pub-2083193294855950~3796439348"
+    }
+  }
 }
