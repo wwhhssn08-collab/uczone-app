@@ -624,7 +624,7 @@
           <button class="btn btn-dark" onclick="togglePolicy()">عرض / إخفاء</button>
         </div>
         <div id="policyBox" class="policy-box">
-          <p><strong>1. البيانات والخصوصية:</strong> يستخدم التطبيق معرّفاً محلياً لحفظ رصيد النقاط اليومي وسجل الطلبات في قاعدة البيانات دون طلب كلمات مرور شخصية.</p>
+          <p><strong>1. البيانات والخصوصية:</strong> يستخدم التطبيق دخولاً مجهولاً تلقائياً لحفظ رصيد النقاط اليومي وسجل الطلبات في قاعدة البيانات دون طلب كلمات مرور شخصية.</p>
           <p><strong>2. الإعلانات الحقيقية:</strong> يعتمد التطبيق على إعلانات Google AdMob الرسمية، ويُمنع الخروج من التطبيق أثناء عرض الإعلان أو استخدام نقرات وهمية أو تلاعب.</p>
           <p><strong>3. المكافآت والاستبدال:</strong> تُمنح النقاط وفق قواعد التطبيق وتُراجع طلبات الاستبدال يدوياً من الإدارة خلال مدة تتراوح من أقل من ساعة إلى ساعة في الحالات المعتادة وبحد أقصى يوم واحد.</p>
         </div>
@@ -791,6 +791,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
       collection, getDocs, serverTimestamp, increment, query, orderBy
@@ -812,6 +813,7 @@
     const AD_REWARD_POINTS = 5;
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     function getTodayKey() {
@@ -819,17 +821,8 @@
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
-    function getOrCreateUserId() {
-      let uid = localStorage.getItem("uczone_uid");
-      if (!uid) {
-        uid = "u_" + Math.random().toString(36).slice(2, 11);
-        localStorage.setItem("uczone_uid", uid);
-      }
-      return uid;
-    }
-
-    const userId = getOrCreateUserId();
-    const userRef = doc(db, "users", userId);
+    let userId = null;
+    let userRef = null;
 
     let state = {
       points: 0,
@@ -878,9 +871,42 @@
       ]);
     }
 
+    async function ensureAnonymousAuth() {
+      if (auth.currentUser) {
+        return auth.currentUser;
+      }
+
+      const existingUser = await new Promise((resolve) => {
+        const unsub = onAuthStateChanged(auth, (u) => {
+          unsub();
+          resolve(u || null);
+        });
+        setTimeout(() => {
+          unsub();
+          resolve(auth.currentUser || null);
+        }, 2500);
+      });
+
+      if (existingUser) {
+        return existingUser;
+      }
+
+      const cred = await withTimeout(signInAnonymously(auth), 8000, "auth_timeout");
+      return cred.user;
+    }
+
     async function initUser() {
       setConnectionUI("جاري الاتصال...", "#f59e0b");
       try {
+        const authUser = await ensureAnonymousAuth();
+        if (!authUser || !authUser.uid) {
+          throw new Error("no_auth_uid");
+        }
+
+        userId = authUser.uid;
+        localStorage.setItem("uczone_uid", userId);
+        userRef = doc(db, "users", userId);
+
         const snap = await withTimeout(getDoc(userRef), 8000, "firestore_timeout");
         const today = getTodayKey();
         if (snap.exists()) {
@@ -918,7 +944,7 @@
     }
 
     window.handleTap = async function () {
-      if (!state.isReady) {
+      if (!state.isReady || !userRef) {
         document.getElementById("tapMsg").style.color = "#f59e0b";
         document.getElementById("tapMsg").textContent = "انتظر لحين اكتمال الاتصال بقاعدة البيانات...";
         return;
@@ -967,6 +993,7 @@
       adMsg.style.color = "#10b981";
       adMsg.textContent = `✅ مبروك! تمت إضافة +${AD_REWARD_POINTS} نقاط لرصيدك.`;
 
+      if (!userRef) return;
       try {
         await updateDoc(userRef, {
           points: increment(AD_REWARD_POINTS)
@@ -1056,6 +1083,12 @@
       const msgEl = document.getElementById("redeemMsg");
       const btn = document.getElementById("redeemBtn");
 
+      if (!state.isReady || !userId || !userRef) {
+        msgEl.style.color = "#f59e0b";
+        msgEl.textContent = "انتظر لحين اكتمال الاتصال بالحساب.";
+        return;
+      }
+
       if (!/^\d{6,15}$/.test(pubgId)) {
         msgEl.style.color = "#ef4444";
         msgEl.textContent = "يرجى إدخال معرّف لاعب صحيح (أرقام فقط من 6 إلى 15 خانة).";
@@ -1072,7 +1105,7 @@
 
       try {
         await addDoc(collection(db, "redemptions"), {
-          user_id: userId,
+          userId: userId,
           pubg_id: pubgId,
           uc_amount: ucAmount,
           points_spent: pointsCost,
@@ -1139,13 +1172,15 @@
 
         let refundedNote = "";
         if (newStatus === "rejected" && currentStatus !== "rejected" && targetUserId && Number(pointsSpent) > 0) {
-          await updateDoc(doc(db, "users", targetUserId), {
-            points: increment(Number(pointsSpent))
-          });
-          refundedNote = ` وتم إرجاع ${Number(pointsSpent)} نقطة.`;
-          if (targetUserId === userId) {
+          if (targetUserId === userId && userRef) {
+            await updateDoc(userRef, {
+              points: increment(Number(pointsSpent))
+            });
             state.points += Number(pointsSpent);
             renderUI();
+            refundedNote = ` وتم إرجاع ${Number(pointsSpent)} نقطة.`;
+          } else {
+            refundedNote = " (ملاحظة: إرجاع النقاط لحساب مستخدم آخر يتطلب صلاحية إدارية أو Cloud Function).";
           }
         }
 
@@ -1187,7 +1222,7 @@
 
           const status = r.status || "pending";
           const spent = Number(r.points_spent || 0);
-          const uid = r.user_id || "";
+          const uid = r.userId || r.user_id || "";
 
           html += `
             <div class="req-item">
