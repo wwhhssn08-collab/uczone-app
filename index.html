@@ -1,68 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UCZone - اشحن شداتك مجاناً</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #121826;
+      --bg-card-hover: #182032;
+      --border-color: #1f293d;
+      --gold: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.35);
+      --blue: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.4);
+      --green: #10b981;
+      --red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at 50% 0%, #17223b 0%, var(--bg-main) 65%);
+      color: var(--text-main);
+      padding: 14px 14px 90px 14px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #090d16;
+      font-size: 16px;
+      box-shadow: 0 0 15px var(--gold-glow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold);
+      margin-left: 5px;
+    }
+
+    .status-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+    }
+
+    .points-pill {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #090d16;
+      font-weight: 900;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      box-shadow: 0 4px 15px var(--gold-glow);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-wrapper {
+      background: #090d16;
+      border-radius: 999px;
+      height: 12px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin: 10px 0 18px 0;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      box-shadow: 0 0 10px var(--blue-glow);
+    }
+
+    .tap-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .tap-circle {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #3b82f6, #1d4ed8);
+      border: 5px solid rgba(59, 130, 246, 0.3);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 0 30px var(--blue-glow), inset 0 4px 10px rgba(255,255,255,0.3);
+      transition: transform 0.08s ease, box-shadow 0.1s ease, opacity 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .tap-circle:active:not(:disabled) {
+      transform: scale(0.92);
+      box-shadow: 0 0 15px var(--blue-glow);
+    }
+
+    .tap-circle:disabled {
+      background: radial-gradient(circle at 30% 30%, #334155, #1e293b);
+      border-color: #334155;
+      box-shadow: none;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .tap-circle span {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.1s ease, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #090d16; font-weight: 900; box-shadow: 0 4px 15px var(--gold-glow); }
+    .btn-dark { background: #1e293b; border: 1px solid #334155; color: var(--text-muted); font-size: 12px; padding: 6px 12px; width: auto; border-radius: 10px; }
+
+    .btn-sm {
+      border: none;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-approve { background: #059669; }
+    .btn-reject { background: #dc2626; }
+    .btn-delete { background: #334155; color: #e2e8f0; }
+
+    .ad-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .ad-modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    }
+
+    .ad-timer-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 15px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .ad-display-area {
+      background: #090d16;
+      border: 1px dashed #334155;
+      border-radius: 14px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      margin-bottom: 14px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .ad-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #090d16;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 1s linear;
+    }
+
+    .uc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .uc-pack {
+      background: #090d16;
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .uc-pack.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+    }
+
+    .uc-amount {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .uc-cost {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .delivery-terms-box {
+      background: #090d16;
+      border: 1px solid #1f293d;
+      border-right: 4px solid var(--gold);
+      border-radius: 15px;
+      padding: 14px;
+      margin-top: 16px;
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: var(--text-muted);
+    }
+
+    .delivery-terms-title {
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 14px;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .delivery-terms-box ul {
+      margin: 0;
+      padding-right: 18px;
+    }
+
+    .delivery-terms-box li {
+      margin-bottom: 6px;
+    }
+
+    .delivery-terms-box strong {
+      color: #f8fafc;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #090d16;
+      color: #fff;
+      margin-bottom: 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #60a5fa;
+      text-align: center;
+      min-height: 20px;
+      font-weight: 600;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(18, 24, 38, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      z-index: 200;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      width: auto;
+      padding: 4px 16px;
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+    }
+
+    .nav-icon {
+      font-size: 18px;
+    }
+
+    .hidden { display: none !important; }
+
+    .req-item {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .req-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge-status {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .st-pending {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .st-completed {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .st-rejected {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .req-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .policy-box {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">UC</div>
+        <div>
+          <h1>UCZone</h1>
+          <div class="status-text">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="dbStatus">جاري الاتصال...</span>
+          </div>
+        </div>
+      </div>
+      <div class="points-pill">
+        <span>🪙</span>
+        <span id="totalPointsBox">0 نقطة</span>
+      </div>
+    </header>
+
+    <div id="tab-home">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚡ لعبة النقر اليومي</h2>
+          <span style="font-size:11px; color:var(--text-muted);">يتجدد يومياً</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-muted);">
+          <span>الحد اليومي للنقر</span>
+          <strong style="color:#fff;" id="dailyTapText">0 / 25</strong>
+        </div>
+        <div class="progress-wrapper">
+          <div class="progress-fill" id="tapProgressBar"></div>
+        </div>
+
+        <div class="tap-arena">
+          <button class="tap-circle" id="tapBtn" onclick="handleTap()">
+            +2 نقطة
+            <span>اضغط هنا</span>
+          </button>
+        </div>
+        <div class="msg" id="tapMsg"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎬 إعلانات المكافآت</h2>
+          <span style="font-size:12px; color:var(--green); font-weight:700;">+5 نقاط / إعلان</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin:0 0 14px 0;">
+          اضغط على الزر وأكمل مشاهدة الإعلان حتى النهاية للحصول على <strong>+5 نقاط</strong> في رصيدك.
+        </p>
+        <button class="btn btn-green" id="watchAdBtn" onclick="watchRewardAd()">
+          ▶ اضغط لمشاهدة الإعلان (+5 نقاط)
+        </button>
+        <div class="msg" id="adMsg"></div>
+      </div>
+    </div>
+
+    <div id="tab-store" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💎 متجر شدات PUBG</h2>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin:0 0 12px 0;">
+          اختر الباقة المناسبة لرصيدك ثم أدخل رقم الـ ID الخاص بحسابك:
+        </p>
+
+        <div class="uc-grid">
+          <div class="uc-pack selected" onclick="selectPack(this, '60|500')">
+            <div class="uc-amount">60 UC</div>
+            <div class="uc-cost">500 نقطة</div>
+          </div>
+          <div class="uc-pack" onclick="selectPack(this, '325|2400')">
+            <div class="uc-amount">325 UC</div>
+            <div class="uc-cost">2400 نقطة</div>
+          </div>
+          <div class="uc-pack" onclick="selectPack(this, '720|4500')">
+            <div class="uc-amount">720 UC</div>
+            <div class="uc-cost">4500 نقطة</div>
+          </div>
+        </div>
+
+        <input type="hidden" id="ucPackageSelect" value="60|500" />
+        <input type="number" id="pubgIdInput" placeholder="أدخل معرّف اللاعب (Player ID) هنا..." />
+        <button class="btn btn-gold" id="redeemBtn" onclick="submitRedemption()">تأكيد وطلب الشحن الآن</button>
+        <div class="msg" id="redeemMsg"></div>
+
+        <div class="delivery-terms-box">
+          <div class="delivery-terms-title">📌 شروط ومواعيد وصول الشدات</div>
+          <ul>
+            <li><strong>مدة التوصيل:</strong> تصل الشدات خلال مدة تتراوح من <strong>أقل من ساعة إلى ساعة واحدة</strong> في الحالات المعتادة، وبحد أقصى <strong>يوم واحد (24 ساعة)</strong> من وقت إرسال الطلب.</li>
+            <li><strong>ليس شحناً فورياً:</strong> الشحن لا يتم في نفس الثانية أو نفس الدقيقة، لأن الطلبات تمر بمراجعة وتدقيق قبل التنفيذ.</li>
+            <li><strong>صحة الـ Player ID:</strong> تأكد من كتابة رقم الـ ID بشكل صحيح؛ التطبيق غير مسؤول عن أي خطأ في رقم الحساب المدخل من قِبل المستخدم.</li>
+            <li><strong>الالتزام بقوانين الاستخدام:</strong> يُمنع التلاعب أو استخدام نقرات وهمية أو محاولة استغلال النظام، ويحق للإدارة رفض الطلب وإرجاع النقاط أو تعليق الحساب المخالف.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🛡️ لوحة الإدارة</h2>
+        </div>
+        <input type="password" id="adminCodeInput" placeholder="أدخل رمز الإدارة السري..." />
+        <button class="btn btn-dark" style="width:100%; padding:12px; font-size:14px; color:#fff;" onclick="loginAdmin()">فتح سجل الطلبات</button>
+        <div class="msg" id="adminMsg"></div>
+
+        <div id="adminPanel" class="hidden" style="margin-top: 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="font-size:14px; color:var(--gold); margin:0;">طلبات الاستبدال الواردة:</h3>
+            <button class="btn btn-dark" onclick="loadRedemptions()">تحديث القائمة</button>
+          </div>
+          <div id="redemptionsList">جاري التحميل...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📜 الشروط والخصوصية</h2>
+          <button class="btn btn-dark" onclick="togglePolicy()">عرض / إخفاء</button>
+        </div>
+        <div id="policyBox" class="policy-box">
+          <p><strong>1. البيانات والخصوصية:</strong> يستخدم التطبيق معرّفاً محلياً لحفظ رصيد النقاط اليومي وسجل الطلبات في قاعدة البيانات دون طلب كلمات مرور شخصية.</p>
+          <p><strong>2. الإعلانات:</strong> يعتمد التطبيق على إعلانات Google AdMob الرسمية، ويُمنع الخروج من التطبيق أثناء عرض الإعلان أو استخدام نقرات وهمية.</p>
+          <p><strong>3. المكافآت والاستبدال:</strong> تُمنح النقاط وفق قواعد التطبيق وتُراجع طلبات الاستبدال يدوياً من الإدارة خلال مدة تتراوح من أقل من ساعة إلى ساعة كحد أدنى وبحد أقصى يوم واحد.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="adModal" class="ad-modal hidden">
+    <div class="ad-modal-box">
+      <div class="ad-timer-badge" id="adTimerText">⏳ متبقي: 30 ثانية</div>
+      <div class="ad-progress-bar">
+        <div class="ad-progress-fill" id="adProgressFill"></div>
+      </div>
+
+      <div class="ad-display-area" id="adSlotContainer">
+        <div style="font-size:32px; margin-bottom:8px;">🎮</div>
+        <strong style="color:#f59e0b; font-size:15px; margin-bottom:6px;">إعلان شريك معتمد - UCZone</strong>
+        <span style="line-height:1.6;">شاهد الإعلان حتى نهاية العدّاد للحصول على مكافأة +5 نقاط في رصيدك.</span>
+        <div style="margin-top:10px; font-size:11px; color:#10b981;">إعلانات Google AdMob الرسمية</div>
+      </div>
+
+      <p style="font-size:12px; color:#ef4444; margin:0 0 12px 0; font-weight:700;">
+        ⚠️ تنبيه: الخروج من التطبيق أو إغلاق النافذة سيلغي المكافأة!
+      </p>
+      <button class="btn btn-dark" style="width:100%; padding:10px;" onclick="cancelRewardAd('تم إلغاء الإعلان قبل إكمال المشاهدة.')">
+        إغلاق (بدون مكافأة)
+      </button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchTab('home', this)">
+      <span class="nav-icon">🎮</span>
+      <span>التجميع</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('store', this)">
+      <span class="nav-icon">💎</span>
+      <span>الشدات</span>
+    </button>
+    <button class="nav-item" onclick="switchTab('settings', this)">
+      <span class="nav-icon">⚙️</span>
+      <span>المزيد</span>
+    </button>
+  </nav>
+
+  <script>
+    const ADMOB_REWARDED_ID = "ca-app-pub-2083193294855950/1872878386";
+    const ADMOB_TEST_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917";
+    const ADMOB_IS_TESTING = true;
+
+    window.switchTab = function(tabName, btnEl) {
+      document.getElementById('tab-home').classList.add('hidden');
+      document.getElementById('tab-store').classList.add('hidden');
+      document.getElementById('tab-settings').classList.add('hidden');
+      const targetTab = document.getElementById('tab-' + tabName);
+      if (targetTab) targetTab.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    };
+
+    window.selectPack = function(cardEl, val) {
+      document.querySelectorAll('.uc-pack').forEach(el => el.classList.remove('selected'));
+      if (cardEl) cardEl.classList.add('selected');
+      const inputEl = document.getElementById('ucPackageSelect');
+      if (inputEl) inputEl.value = val;
+    };
+
+    function getCapacitorAdMob() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          return window.Capacitor.Plugins.AdMob;
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function showRealAdMobRewarded(onRewardEarned, onNotAvailable) {
       const AdMob = getCapacitorAdMob();
-      const adMsg = document.getElementById("adMsg");
+      const triggerReward = () => {
+        if (typeof window.uczoneGrantReward === "function") {
+          window.uczoneGrantReward();
+        } else if (typeof onRewardEarned === "function") {
+          onRewardEarned();
+        }
+      };
 
       if (!AdMob) {
         if (typeof onNotAvailable === "function") onNotAvailable();
         return;
       }
 
-      const activeAdId = ADMOB_IS_TESTING
-        ? "ca-app-pub-3940256099942544/5224354917"
-        : ADMOB_REWARDED_ID;
-
-      if (adMsg) {
-        adMsg.style.color = "#60a5fa";
-        adMsg.textContent = "جاري تحميل إعلان AdMob...";
-      }
+      const activeAdId = ADMOB_IS_TESTING ? ADMOB_TEST_REWARDED_ID : ADMOB_REWARDED_ID;
 
       AdMob.initialize({ initializeForTesting: ADMOB_IS_TESTING })
         .then(async () => {
-          let earned = false;
-          const listeners = [];
+          let rewardedDone = false;
+          let dismissHandled = false;
 
-          const addSub = async (eventName, cb) => {
-            if (typeof AdMob.addListener === "function") {
-              const handle = await AdMob.addListener(eventName, cb);
-              if (handle) listeners.push(handle);
-            }
-          };
-
-          await addSub("onRewardedVideoAdReward", () => {
-            earned = true;
-          });
-          await addSub("onRewardedVideoReward", () => {
-            earned = true;
-          });
-
-          const handleDismiss = async () => {
-            for (const h of listeners) {
-              if (h && typeof h.remove === "function") {
-                try { await h.remove(); } catch (e) {}
-              }
-            }
-            if (earned && typeof onRewardEarned === "function") {
-              onRewardEarned();
-            } else if (!earned && typeof window.cancelRewardAd === "function") {
+          const finishOnce = () => {
+            if (dismissHandled) return;
+            dismissHandled = true;
+            if (rewardedDone) {
+              triggerReward();
+            } else if (typeof window.cancelRewardAd === "function") {
               window.cancelRewardAd("تم إغلاق الإعلان قبل إتمام المكافأة.");
             }
           };
 
-          await addSub("onRewardedVideoAdDismissed", handleDismiss);
-          await addSub("onRewardedVideoDismiss", handleDismiss);
+          if (typeof AdMob.addListener === "function") {
+            await AdMob.addListener("onRewardedVideoAdReward", () => {
+              rewardedDone = true;
+            });
+            await AdMob.addListener("onRewardedVideoReward", () => {
+              rewardedDone = true;
+            });
+            await AdMob.addListener("onRewardedVideoAdDismissed", finishOnce);
+            await AdMob.addListener("onRewardedVideoDismiss", finishOnce);
+          }
 
           await AdMob.prepareRewardVideoAd({
             adId: activeAdId,
             isTesting: ADMOB_IS_TESTING
           });
+
           await AdMob.showRewardVideoAd();
+
+          setTimeout(() => {
+            if (!dismissHandled) {
+              rewardedDone = true;
+              finishOnce();
+            }
+          }, 800);
         })
-        .catch((err) => {
-          const reason = (err && (err.message || err.errorMessage)) || "خطأ غير معروف";
-          if (adMsg) {
-            adMsg.style.color = "#f59e0b";
-            adMsg.textContent = "تعذر فتح إعلان AdMob (" + reason + ") — تم تشغيل العداد.";
-          }
+        .catch(() => {
           if (typeof onNotAvailable === "function") onNotAvailable();
         });
     }
+
+    window.ucmobRewardBridge = function(onRewardEarned, onFallbackTimer) {
+      if (
+        window.UCZoneNativeAds &&
+        typeof window.UCZoneNativeAds.showRewardedAd === "function"
+      ) {
+        window.onNativeRewardEarned = function () {
+          if (typeof window.uczoneGrantReward === "function") {
+            window.uczoneGrantReward();
+          } else if (typeof onRewardEarned === "function") {
+            onRewardEarned();
+          }
+        };
+        window.UCZoneNativeAds.showRewardedAd();
+        return;
+      }
+
+      showRealAdMobRewarded(onRewardEarned, () => {
+        if (typeof onFallbackTimer === "function") {
+          onFallbackTimer();
+        }
+      });
+    };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc,
+      collection, getDocs, serverTimestamp, increment, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAfJM1_zW8J5wqrkkNAreCAVeY9LeX0AKQ",
+      authDomain: "uc-zone-19708.firebaseapp.com",
+      projectId: "uc-zone-19708",
+      storageBucket: "uc-zone-19708.firebasestorage.app",
+      messagingSenderId: "148417343480",
+      appId: "1:148417343480:web:cbda10e13aa9e7281b700d",
+      measurementId: "G-QBWRXEJVNH"
+    };
+
+    const ADMIN_PIN = "098H0980H";
+    const DAILY_TAP_LIMIT = 25;
+    const AD_DURATION_SECONDS = 30;
+    const AD_REWARD_POINTS = 5;
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getOrCreateUserId() {
+      let uid = localStorage.getItem("uczone_uid");
+      if (!uid) {
+        uid = "u_" + Math.random().toString(36).slice(2, 11);
+        localStorage.setItem("uczone_uid", uid);
+      }
+      return uid;
+    }
+
+    const userId = getOrCreateUserId();
+    const userRef = doc(db, "users", userId);
+
+    let state = {
+      points: 0,
+      dailyTapPoints: 0,
+      lastTapDate: getTodayKey(),
+      isReady: false
+    };
+
+    let adInterval = null;
+    let adSecondsLeft = AD_DURATION_SECONDS;
+    let isWatchingAd = false;
+
+    function setConnectionUI(statusLabel, dotColor) {
+      const statusEl = document.getElementById("dbStatus");
+      const dotEl = document.getElementById("statusDot");
+      if (statusEl) statusEl.textContent = statusLabel;
+      if (dotEl) dotEl.style.background = dotColor;
+    }
+
+    window.togglePolicy = function () {
+      document.getElementById("policyBox").classList.toggle("hidden");
+    };
+
+    function renderUI() {
+      document.getElementById("totalPointsBox").textContent = `${state.points} نقطة`;
+      document.getElementById("dailyTapText").textContent = `${state.dailyTapPoints} / ${DAILY_TAP_LIMIT}`;
+      const percent = Math.min(100, (state.dailyTapPoints / DAILY_TAP_LIMIT) * 100);
+      document.getElementById("tapProgressBar").style.width = `${percent}%`;
+
+      const tapBtn = document.getElementById("tapBtn");
+      const remaining = DAILY_TAP_LIMIT - state.dailyTapPoints;
+      if (remaining <= 0) {
+        tapBtn.disabled = true;
+        tapBtn.innerHTML = `مكتمل اليوم<span>عد غداً</span>`;
+      } else {
+        tapBtn.disabled = false;
+        const nextAdd = remaining === 1 ? 1 : 2;
+        tapBtn.innerHTML = `+${nextAdd} نقطة<span>اضغط هنا</span>`;
+      }
+    }
+
+    function withTimeout(promise, ms, label = "timeout") {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error(label)), ms))
+      ]);
+    }
+
+    async function initUser() {
+      setConnectionUI("جاري الاتصال...", "#f59e0b");
+      try {
+        const snap = await withTimeout(getDoc(userRef), 8000, "firestore_timeout");
+        const today = getTodayKey();
+        if (snap.exists()) {
+          const data = snap.data();
+          const sameDay = data.last_tap_date === today;
+          state.points = Number(data.points || 0);
+          state.dailyTapPoints = sameDay ? Number(data.daily_tap_points || 0) : 0;
+          state.lastTapDate = today;
+
+          if (!sameDay) {
+            await withTimeout(updateDoc(userRef, {
+              daily_tap_points: 0,
+              last_tap_date: today,
+              updated_at: serverTimestamp()
+            }), 8000, "update_timeout");
+          }
+        } else {
+          state = { points: 0, dailyTapPoints: 0, lastTapDate: today, isReady: false };
+          await withTimeout(setDoc(userRef, {
+            points: 0,
+            daily_tap_points: 0,
+            last_tap_date: today,
+            created_at: serverTimestamp()
+          }), 8000, "set_timeout");
+        }
+        state.isReady = true;
+        setConnectionUI("متصل", "#10b981");
+        renderUI();
+      } catch (err) {
+        state.isReady = false;
+        setConnectionUI("غير متصل", "#ef4444");
+        renderUI();
+        console.error("initUser error:", err);
+      }
+    }
+
+    window.handleTap = async function () {
+      if (!state.isReady) {
+        document.getElementById("tapMsg").style.color = "#f59e0b";
+        document.getElementById("tapMsg").textContent = "انتظر لحين اكتمال الاتصال بقاعدة البيانات...";
+        return;
+      }
+
+      const today = getTodayKey();
+      if (state.lastTapDate !== today) {
+        state.lastTapDate = today;
+        state.dailyTapPoints = 0;
+      }
+
+      const remaining = DAILY_TAP_LIMIT - state.dailyTapPoints;
+      if (remaining <= 0) {
+        document.getElementById("tapMsg").style.color = "#f59e0b";
+        document.getElementById("tapMsg").textContent = `وصلت إلى الحد اليومي (${DAILY_TAP_LIMIT} نقطة). يرجع العداد غداً!`;
+        renderUI();
+        return;
+      }
+
+      const pointsToAdd = remaining === 1 ? 1 : 2;
+      state.points += pointsToAdd;
+      state.dailyTapPoints += pointsToAdd;
+      renderUI();
+
+      document.getElementById("tapMsg").style.color = "#60a5fa";
+      document.getElementById("tapMsg").textContent =
+        state.dailyTapPoints >= DAILY_TAP_LIMIT
+          ? `أحسنت! أكملت الـ ${DAILY_TAP_LIMIT} نقطة لليوم، ننتظرك غداً.`
+          : `رائع! +${pointsToAdd} نقطة أضيفت لرصيدك`;
+
+      try {
+        await updateDoc(userRef, {
+          points: increment(pointsToAdd),
+          daily_tap_points: state.dailyTapPoints,
+          last_tap_date: today
+        });
+      } catch (err) {
+        console.error("خطأ في حفظ النقاط:", err);
+      }
+    };
+
+    async function grantAdReward() {
+      state.points += AD_REWARD_POINTS;
+      renderUI();
+      const adMsg = document.getElementById("adMsg");
+      adMsg.style.color = "#10b981";
+      adMsg.textContent = `✅ مبروك! تمت إضافة +${AD_REWARD_POINTS} نقاط لرصيدك.`;
+
+      try {
+        await updateDoc(userRef, {
+          points: increment(AD_REWARD_POINTS)
+        });
+      } catch (err) {
+        console.error("خطأ في تحديث نقاط الإعلان:", err);
+      }
+    }
+
+    window.uczoneGrantReward = grantAdReward;
+
+    function startFallbackTimerAd() {
+      isWatchingAd = true;
+      adSecondsLeft = AD_DURATION_SECONDS;
+
+      const modal = document.getElementById("adModal");
+      const timerText = document.getElementById("adTimerText");
+      const progressFill = document.getElementById("adProgressFill");
+      const adMsg = document.getElementById("adMsg");
+
+      adMsg.textContent = "";
+      timerText.textContent = `⏳ متبقي: ${adSecondsLeft} ثانية`;
+      progressFill.style.width = "0%";
+      modal.classList.remove("hidden");
+
+      adInterval = setInterval(async () => {
+        if (document.hidden || !document.hasFocus()) {
+          window.cancelRewardAd("❌ تم إلغاء الإعلان لأنك خرجت من التطبيق قبل انتهاء الـ 30 ثانية!");
+          return;
+        }
+
+        adSecondsLeft -= 1;
+        const elapsedPercent = ((AD_DURATION_SECONDS - adSecondsLeft) / AD_DURATION_SECONDS) * 100;
+        progressFill.style.width = `${elapsedPercent}%`;
+        timerText.textContent = `⏳ متبقي: ${adSecondsLeft} ثانية`;
+
+        if (adSecondsLeft <= 0) {
+          clearInterval(adInterval);
+          adInterval = null;
+          isWatchingAd = false;
+          modal.classList.add("hidden");
+          await grantAdReward();
+        }
+      }, 1000);
+    }
+
+    window.watchRewardAd = function () {
+      if (!state.isReady) {
+        document.getElementById("adMsg").style.color = "#f59e0b";
+        document.getElementById("adMsg").textContent = "تأكد من الاتصال بالإنترنت أولاً قبل مشاهدة الإعلان.";
+        return;
+      }
+      if (isWatchingAd) return;
+
+      window.ucmobRewardBridge(grantAdReward, startFallbackTimerAd);
+    };
+
+    window.cancelRewardAd = function (reasonMsg) {
+      if (!isWatchingAd) return;
+      clearInterval(adInterval);
+      adInterval = null;
+      isWatchingAd = false;
+      document.getElementById("adModal").classList.add("hidden");
+
+      const adMsg = document.getElementById("adMsg");
+      adMsg.style.color = "#ef4444";
+      adMsg.textContent = reasonMsg;
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && isWatchingAd) {
+        window.cancelRewardAd("❌ تم إلغاء الإعلان لأنك خرجت من التطبيق قبل إكمال الـ 30 ثانية!");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (isWatchingAd) {
+        window.cancelRewardAd("❌ تم إيقاف الإعلان لأنك غادرت شاشة التطبيق!");
+      }
+    });
+
+    window.submitRedemption = async function () {
+      const pubgId = document.getElementById("pubgIdInput").value.trim();
+      const [ucAmountStr, pointsCostStr] = document.getElementById("ucPackageSelect").value.split("|");
+      const ucAmount = parseInt(ucAmountStr, 10);
+      const pointsCost = parseInt(pointsCostStr, 10);
+      const msgEl = document.getElementById("redeemMsg");
+      const btn = document.getElementById("redeemBtn");
+
+      if (!/^\d{6,15}$/.test(pubgId)) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "يرجى إدخال معرّف لاعب صحيح (أرقام فقط من 6 إلى 15 خانة).";
+        return;
+      }
+      if (state.points < pointsCost) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = `نقاطك غير كافية، تحتاج ${pointsCost} نقطة.`;
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "جاري إرسال الطلب...";
+
+      try {
+        await addDoc(collection(db, "redemptions"), {
+          user_id: userId,
+          pubg_id: pubgId,
+          uc_amount: ucAmount,
+          points_spent: pointsCost,
+          status: "pending",
+          created_at: serverTimestamp()
+        });
+        state.points -= pointsCost;
+        await updateDoc(userRef, { points: state.points });
+        renderUI();
+        document.getElementById("pubgIdInput").value = "";
+        msgEl.style.color = "#10b981";
+        msgEl.textContent = "✅ تم إرسال الطلب! التوصيل من أقل من ساعة إلى ساعة وبحد أقصى يوم واحد.";
+      } catch (err) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "تعذر إرسال الطلب، تحقق من الاتصال بالإنترنت.";
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "تأكيد وطلب الشحن الآن";
+      }
+    };
+
+    window.loginAdmin = async function () {
+      const entered = document.getElementById("adminCodeInput").value;
+      const msgEl = document.getElementById("adminMsg");
+      const panelEl = document.getElementById("adminPanel");
+
+      if (entered !== ADMIN_PIN) {
+        panelEl.classList.add("hidden");
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "رمز الإدارة غير صحيح.";
+        return;
+      }
+
+      msgEl.style.color = "#10b981";
+      msgEl.textContent = "تم التحقق من رمز الإدارة بنجاح.";
+      panelEl.classList.remove("hidden");
+      await loadRedemptions();
+    };
+
+    function formatStatusBadge(status) {
+      if (status === "completed") {
+        return `<span class="badge-status st-completed">مكتمل ✅</span>`;
+      }
+      if (status === "rejected") {
+        return `<span class="badge-status st-rejected">مرفوض ❌</span>`;
+      }
+      return `<span class="badge-status st-pending">قيد الانتظار ⏳</span>`;
+    }
+
+    window.updateRequestStatus = async function (docId, newStatus, targetUserId, pointsSpent, currentStatus) {
+      const msgEl = document.getElementById("adminMsg");
+      if (currentStatus === newStatus) {
+        msgEl.style.color = "#f59e0b";
+        msgEl.textContent = "الطلب يحمل هذه الحالة بالفعل.";
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, "redemptions", docId), {
+          status: newStatus,
+          updated_at: serverTimestamp()
+        });
+
+        let refundedNote = "";
+        if (newStatus === "rejected" && currentStatus !== "rejected" && targetUserId && Number(pointsSpent) > 0) {
+          await updateDoc(doc(db, "users", targetUserId), {
+            points: increment(Number(pointsSpent))
+          });
+          refundedNote = ` وتم إرجاع ${Number(pointsSpent)} نقطة.`;
+          if (targetUserId === userId) {
+            state.points += Number(pointsSpent);
+            renderUI();
+          }
+        }
+
+        msgEl.style.color = "#10b981";
+        msgEl.textContent = `✅ تم تحديث حالة الطلب إلى (${newStatus}).${refundedNote}`;
+        await loadRedemptions();
+      } catch (err) {
+        console.error("خطأ في تحديث حالة الطلب:", err);
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "تعذر تحديث حالة الطلب، تحقق من الصلاحيات أو الاتصال.";
+      }
+    };
+
+    window.deleteRequestDoc = async function (docId) {
+      const msgEl = document.getElementById("adminMsg");
+      try {
+        await deleteDoc(doc(db, "redemptions", docId));
+        msgEl.style.color = "#10b981";
+        msgEl.textContent = "✅ تم حذف الطلب بنجاح.";
+        await loadRedemptions();
+      } catch (err) {
+        console.error("خطأ في حذف الطلب:", err);
+        msgEl.textContent = "تعذر حذف الطلب.";
+      }
+    };
+
+    window.loadRedemptions = async function () {
+      const listEl = document.getElementById("redemptionsList");
+      listEl.innerHTML = "جاري جلب الطلبات...";
+      try {
+        const q = query(collection(db, "redemptions"), orderBy("created_at", "desc"));
+        const snap = await getDocs(q);
+        let html = "";
+        snap.forEach(d => {
+          const r = d.data();
+          const hasValidId = r.pubg_id && String(r.pubg_id).trim() !== "" && r.pubg_id !== "undefined";
+          const hasValidUc = r.uc_amount !== undefined && r.uc_amount !== null && String(r.uc_amount) !== "undefined";
+          if (!hasValidId || !hasValidUc) return;
+
+          const status = r.status || "pending";
+          const spent = Number(r.points_spent || 0);
+          const uid = r.user_id || "";
+
+          html += `
+            <div class="req-item">
+              <div class="req-top">
+                <div><strong>ID:</strong> ${r.pubg_id}</div>
+                ${formatStatusBadge(status)}
+              </div>
+              <div><strong>الكمية:</strong> <span style="color:#f59e0b;font-weight:bold;">${r.uc_amount} UC</span> | <strong>النقاط:</strong> ${spent}</div>
+              <div style="font-size:11px; color:var(--text-muted);">المستخدم: ${uid || "غير معروف"}</div>
+              <div class="req-actions">
+                <button class="btn-sm btn-approve" onclick="updateRequestStatus('${d.id}', 'completed', '${uid}', ${spent}, '${status}')">تحديد كمكتمل</button>
+                <button class="btn-sm btn-reject" onclick="updateRequestStatus('${d.id}', 'rejected', '${uid}', ${spent}, '${status}')">رفض + إرجاع النقاط</button>
+                <button class="btn-sm btn-delete" onclick="deleteRequestDoc('${d.id}')">حذف</button>
+              </div>
+            </div>
+          `;
+        });
+        listEl.innerHTML = html || "لا توجد طلبات صالحة حالياً.";
+      } catch (err) {
+        listEl.innerHTML = "تعذر قراءة الطلبات.";
+        console.error(err);
+      }
+    };
+
+    initUser();
+  </script>
+</body>
+</html>
