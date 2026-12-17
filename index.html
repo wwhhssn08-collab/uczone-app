@@ -3,10 +3,6 @@
       const adMsg = document.getElementById("adMsg");
 
       if (!AdMob) {
-        if (adMsg) {
-          adMsg.style.color = "#f59e0b";
-          adMsg.textContent = "إضافة AdMob غير متوفرة في هذا البناء (يشتغل العداد الاحتياطي).";
-        }
         if (typeof onNotAvailable === "function") onNotAvailable();
         return;
       }
@@ -32,28 +28,28 @@
             }
           };
 
-          await addSub("onRewardedVideoReward", () => { earned = true; });
-          await addSub("rewardedVideoReward", () => { earned = true; });
-          await addSub("onRewardedVideoDismiss", async () => {
+          await addSub("onRewardedVideoAdReward", () => {
+            earned = true;
+          });
+          await addSub("onRewardedVideoReward", () => {
+            earned = true;
+          });
+
+          const handleDismiss = async () => {
             for (const h of listeners) {
-              if (h && typeof h.remove === "function") await h.remove();
+              if (h && typeof h.remove === "function") {
+                try { await h.remove(); } catch (e) {}
+              }
             }
             if (earned && typeof onRewardEarned === "function") {
               onRewardEarned();
             } else if (!earned && typeof window.cancelRewardAd === "function") {
               window.cancelRewardAd("تم إغلاق الإعلان قبل إتمام المكافأة.");
             }
-          });
-          await addSub("rewardedVideoDismiss", async () => {
-            for (const h of listeners) {
-              if (h && typeof h.remove === "function") await h.remove();
-            }
-            if (earned && typeof onRewardEarned === "function") {
-              onRewardEarned();
-            } else if (!earned && typeof window.cancelRewardAd === "function") {
-              window.cancelRewardAd("تم إغلاق الإعلان قبل إتمام المكافأة.");
-            }
-          });
+          };
+
+          await addSub("onRewardedVideoAdDismissed", handleDismiss);
+          await addSub("onRewardedVideoDismiss", handleDismiss);
 
           await AdMob.prepareRewardVideoAd({
             adId: activeAdId,
