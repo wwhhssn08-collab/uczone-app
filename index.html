@@ -58,10 +58,10 @@
           await AdMob.showRewardVideoAd();
         })
         .catch((err) => {
-          const reason = (err && (err.message || err.errorMessage)) || String(err || "خطأ غير معروف");
+          const reason = (err && (err.message || err.errorMessage)) || "خطأ غير معروف";
           if (adMsg) {
             adMsg.style.color = "#f59e0b";
-            adMsg.textContent = `تعذر فتح إعلان AdMob (${reason}) — تم تشغيل العداد.`;
+            adMsg.textContent = "تعذر فتح إعلان AdMob (" + reason + ") — تم تشغيل العداد.";
           }
           if (typeof onNotAvailable === "function") onNotAvailable();
         });
