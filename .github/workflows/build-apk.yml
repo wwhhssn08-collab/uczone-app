@@ -29,9 +29,17 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
           npx cap init UCZone com.uczone.app --web-dir=www || true
           npx cap add android || true
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          tag = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-2083193294855950~3796439348\" />"
+          if "com.google.android.gms.ads.APPLICATION_ID" not in s:
+              s = s.replace("</application>", "        " + tag + "\n    </application>")
+              open(p, "w", encoding="utf-8").write(s)
+          '
           npx cap sync android
 
       - name: Build Debug APK
