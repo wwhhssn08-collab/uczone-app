@@ -1,11 +1,20 @@
     function showRealAdMobRewarded(onRewardEarned, onNotAvailable) {
       const AdMob = getCapacitorAdMob();
+      const adMsg = document.getElementById("adMsg");
+
       if (!AdMob) {
+        if (adMsg) {
+          adMsg.style.color = "#f59e0b";
+          adMsg.textContent = "إضافة AdMob غير متوفرة في هذا البناء (يشتغل العداد الاحتياطي).";
+        }
         if (typeof onNotAvailable === "function") onNotAvailable();
         return;
       }
 
-      const adMsg = document.getElementById("adMsg");
+      const activeAdId = ADMOB_IS_TESTING
+        ? "ca-app-pub-3940256099942544/5224354917"
+        : ADMOB_REWARDED_ID;
+
       if (adMsg) {
         adMsg.style.color = "#60a5fa";
         adMsg.textContent = "جاري تحميل إعلان AdMob...";
@@ -47,13 +56,17 @@
           });
 
           await AdMob.prepareRewardVideoAd({
-            adId: ADMOB_REWARDED_ID,
+            adId: activeAdId,
             isTesting: ADMOB_IS_TESTING
           });
           await AdMob.showRewardVideoAd();
         })
         .catch((err) => {
-          console.error("AdMob error:", err);
+          const reason = (err && (err.message || err.errorMessage)) || String(err || "خطأ غير معروف");
+          if (adMsg) {
+            adMsg.style.color = "#f59e0b";
+            adMsg.textContent = `تعذر فتح إعلان AdMob (${reason}) — تم تشغيل العداد.`;
+          }
           if (typeof onNotAvailable === "function") onNotAvailable();
         });
     }
