@@ -32,17 +32,18 @@ jobs:
           npm install --no-save @capacitor/core@6 @capacitor/android@6 @capacitor/cli@6
           npx --yes cap init "UCZone" "com.uczone.app" --web-dir www
           npx --yes cap add android || true
-          python3 -c '
+          cat << 'PYEOF' > patch_manifest.py
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p, encoding="utf-8").read()
-          tag = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-3940256099942544~3347511713\"/>"
+          tag = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>'
           if "com.google.android.gms.ads.APPLICATION_ID" not in s:
               s = s.replace("</application>", "    " + tag + "\n    </application>")
               open(p, "w", encoding="utf-8").write(s)
-          '
+          PYEOF
+          python3 patch_manifest.py
           npx --yes cap sync android
           pip install --break-system-packages pillow || true
-          python3 -c '
+          cat << 'PYEOF' > patch_icons.py
           import os
           try:
               from PIL import Image
@@ -65,42 +66,68 @@ jobs:
                           resized.save(os.path.join(out_dir, name), format="PNG")
           except Exception as e:
               print("Icon step note:", e)
-          '
+          PYEOF
+          python3 patch_icons.py
 
-      - name: Prepare Keystore
+      - name: Prepare Keystore and Signing Config
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          STORE_PASS="${STORE_PASSWORD:-123456}"
+          ALIAS_NAME="${KEY_ALIAS:-uczone}"
+          KEY_PASS="${KEY_PASSWORD:-123456}"
+
           mkdir -p android/app
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-key.jks
           else
             keytool -genkeypair -v \
               -keystore android/app/release-key.jks \
-              -alias "${KEY_ALIAS:-uczone}" \
+              -alias "$ALIAS_NAME" \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "${STORE_PASSWORD:-123456}" \
-              -keypass "${KEY_PASSWORD:-123456}" \
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
               -dname "CN=UCZone, OU=App, O=UCZone, L=Baghdad, S=Baghdad, C=IQ"
           fi
-          ls -lh android/app/release-key.jks
+
+          cat << 'PYEOF' > patch_gradle.py
+          import os, re
+          p = "android/app/build.gradle"
+          s = open(p, encoding="utf-8").read()
+          sp = os.environ["STORE_PASS"]
+          ka = os.environ["ALIAS_NAME"]
+          kp = os.environ["KEY_PASS"]
+          block = (
+              "    signingConfigs {\n"
+              "        release {\n"
+              '            storeFile file("release-key.jks")\n'
+              f'            storePassword "{sp}"\n'
+              f'            keyAlias "{ka}"\n'
+              f'            keyPassword "{kp}"\n'
+              "        }\n"
+              "    }\n"
+          )
+          if "signingConfigs" not in s and "buildTypes {" in s:
+              s = s.replace("buildTypes {", block + "    buildTypes {", 1)
+          if "buildTypes {" in s:
+              s = re.sub(
+                  r"(buildTypes\s*\{[\s\S]*?release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  s,
+                  count=1,
+              )
+          open(p, "w", encoding="utf-8").write(s)
+          PYEOF
+          STORE_PASS="$STORE_PASS" ALIAS_NAME="$ALIAS_NAME" KEY_PASS="$KEY_PASS" python3 patch_gradle.py
 
       - name: Build Signed Release AAB
-        env:
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file=release-key.jks \
-            -Pandroid.injected.signing.store.password="${STORE_PASSWORD:-123456}" \
-            -Pandroid.injected.signing.key.alias="${KEY_ALIAS:-uczone}" \
-            -Pandroid.injected.signing.key.password="${KEY_PASSWORD:-123456}"
+          ./gradlew bundleRelease --stacktrace
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
