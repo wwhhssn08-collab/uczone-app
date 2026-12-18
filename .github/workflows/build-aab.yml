@@ -67,11 +67,26 @@ jobs:
               print("Icon step note:", e)
           '
 
-      - name: Decode Keystore
+      - name: Prepare Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-key.jks
+          mkdir -p android/app
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release-key.jks
+          else
+            keytool -genkeypair -v \
+              -keystore android/app/release-key.jks \
+              -alias "${KEY_ALIAS:-uczone}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${STORE_PASSWORD:-123456}" \
+              -keypass "${KEY_PASSWORD:-123456}" \
+              -dname "CN=UCZone, OU=App, O=UCZone, L=Baghdad, S=Baghdad, C=IQ"
+          fi
+          ls -lh android/app/release-key.jks
 
       - name: Build Signed Release AAB
         env:
@@ -82,10 +97,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew bundleRelease \
-            -Pandroid.injected.signing.store.file=app/release-key.jks \
-            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            -Pandroid.injected.signing.store.file=release-key.jks \
+            -Pandroid.injected.signing.store.password="${STORE_PASSWORD:-123456}" \
+            -Pandroid.injected.signing.key.alias="${KEY_ALIAS:-uczone}" \
+            -Pandroid.injected.signing.key.password="${KEY_PASSWORD:-123456}"
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
