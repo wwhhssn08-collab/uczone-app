@@ -557,6 +557,34 @@
         </button>
         <div class="msg" id="adMsg"></div>
       </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📱 مهام المتابعة والتواصل</h2>
+          <span style="font-size:12px; color:var(--gold); font-weight:700;">مرة واحدة لكل حساب</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button class="btn btn-dark" id="btnTaskTiktok" style="width:100%; justify-content:space-between; padding:12px 14px; color:#fff;"
+            onclick="claimSocialTask('tiktok', 'https://www.tiktok.com/@uczone_1?_r=1&_t=ZS-9CKQ4uemit4', 10)">
+            <span>🎵 متابعة حساب تيك توك</span>
+            <strong style="color:var(--gold);">+10 نقاط</strong>
+          </button>
+
+          <button class="btn btn-dark" id="btnTaskInsta" style="width:100%; justify-content:space-between; padding:12px 14px; color:#fff;"
+            onclick="claimSocialTask('instagram', 'https://www.instagram.com/uczo.ne?igsh=MTNnMWE3OGZ2Nzh3Nw==', 10)">
+            <span>📸 متابعة حساب إنستغرام</span>
+            <strong style="color:var(--gold);">+10 نقاط</strong>
+          </button>
+
+          <a class="btn btn-dark" href="https://wa.me/9647870949185" target="_blank" rel="noopener"
+            style="width:100%; justify-content:space-between; padding:12px 14px; color:#fff; text-decoration:none;">
+            <span>💬 تواصل واتساب</span>
+            <span style="color:var(--green); font-size:12px;">فتح</span>
+          </a>
+        </div>
+        <div class="msg" id="socialTaskMsg"></div>
+      </div>
     </div>
 
     <div id="tab-store" class="hidden">
@@ -864,6 +892,83 @@
       }
     }
 
+    function updateSocialButtonsUI(doneTasks = {}) {
+      const map = { tiktok: "btnTaskTiktok", instagram: "btnTaskInsta" };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const localDone = userId && localStorage.getItem(`uczone_task_${userId}_${key}`) === "done";
+        if (doneTasks[key] || localDone) {
+          btn.disabled = true;
+          btn.style.opacity = "0.6";
+          const badge = btn.querySelector("strong");
+          if (badge) badge.textContent = "مكتمل ✅";
+        }
+      });
+    }
+
+    async function loadSocialButtonsState() {
+      if (!userRef) return;
+      try {
+        const snap = await getDoc(userRef);
+        const doneTasks = snap.exists() ? (snap.data().claimed_tasks || {}) : {};
+        updateSocialButtonsUI(doneTasks);
+      } catch (err) {
+        console.error("loadSocialButtonsState error:", err);
+      }
+    }
+
+    window.claimSocialTask = async function (taskKey, url, rewardPoints = 10) {
+      const msgEl = document.getElementById("socialTaskMsg");
+      if (!state.isReady || !userRef || !userId) {
+        msgEl.style.color = "#f59e0b";
+        msgEl.textContent = "انتظر اكتمال الاتصال بقاعدة البيانات.";
+        return;
+      }
+
+      const localFlag = `uczone_task_${userId}_${taskKey}`;
+      if (localStorage.getItem(localFlag) === "done") {
+        msgEl.style.color = "#94a3b8";
+        msgEl.textContent = "لقد استلمت مكافأة هذا الحساب مسبقاً.";
+        return;
+      }
+
+      window.open(url, "_blank", "noopener,noreferrer");
+      msgEl.style.color = "#60a5fa";
+      msgEl.textContent = "تابع الحساب وارجع للتطبيق خلال ثوانٍ لتأكيد المكافأة...";
+
+      setTimeout(async () => {
+        try {
+          const snap = await getDoc(userRef);
+          const data = snap.exists() ? snap.data() : {};
+          const doneTasks = data.claimed_tasks || {};
+          if (doneTasks[taskKey]) {
+            localStorage.setItem(localFlag, "done");
+            updateSocialButtonsUI(doneTasks);
+            return;
+          }
+
+          await updateDoc(userRef, {
+            points: increment(rewardPoints),
+            [`claimed_tasks.${taskKey}`]: true
+          });
+
+          localStorage.setItem(localFlag, "done");
+          state.points += rewardPoints;
+          renderUI();
+          doneTasks[taskKey] = true;
+          updateSocialButtonsUI(doneTasks);
+
+          msgEl.style.color = "#10b981";
+          msgEl.textContent = `✅ تمت إضافة +${rewardPoints} نقاط!`;
+        } catch (err) {
+          msgEl.style.color = "#ef4444";
+          msgEl.textContent = "تعذر حفظ المكافأة، تحقق من الاتصال أو قواعد Firestore.";
+          console.error(err);
+        }
+      }, 6000);
+    };
+
     function withTimeout(promise, ms, label = "timeout") {
       return Promise.race([
         promise,
@@ -935,6 +1040,7 @@
         state.isReady = true;
         setConnectionUI("متصل", "#10b981");
         renderUI();
+        await loadSocialButtonsState();
       } catch (err) {
         state.isReady = false;
         setConnectionUI("غير متصل", "#ef4444");
