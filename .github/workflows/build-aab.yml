@@ -42,6 +42,20 @@ jobs:
           PYEOF
           python3 patch_manifest.py
           npx --yes cap sync android
+          cat << 'PYEOF' > patch_min_sdk.py
+          import os, re
+          p = "android/variables.gradle"
+          if os.path.exists(p):
+              s = open(p, encoding="utf-8").read()
+              s = re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", s)
+              open(p, "w", encoding="utf-8").write(s)
+          g = "android/app/build.gradle"
+          if os.path.exists(g):
+              s = open(g, encoding="utf-8").read()
+              s = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", s)
+              open(g, "w", encoding="utf-8").write(s)
+          PYEOF
+          python3 patch_min_sdk.py
           pip install --break-system-packages pillow || true
           cat << 'PYEOF' > patch_icons.py
           import os
