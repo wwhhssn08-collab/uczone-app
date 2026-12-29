@@ -1,0 +1,58 @@
+name: Generate Upload Key
+
+on:
+  workflow_dispatch:
+    inputs:
+      store_password:
+        description: "Keystore password (min 6 chars)"
+        required: true
+        type: string
+      key_password:
+        description: "Key password (min 6 chars)"
+        required: true
+        type: string
+      dname:
+        description: "Certificate owner info"
+        required: true
+        default: "CN=UCZone, OU=Mobile, O=UCZone Studio, L=Amarah, ST=Maysan, C=IQ"
+        type: string
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate keystore and PEM certificate
+        run: |
+          keytool -genkeypair \
+            -alias upload \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 9125 \
+            -keystore keystore.jks \
+            -storepass "${{ inputs.store_password }}" \
+            -keypass "${{ inputs.key_password }}" \
+            -dname "${{ inputs.dname }}"
+
+          keytool -export -rfc \
+            -alias upload \
+            -file upload_certificate.pem \
+            -keystore keystore.jks \
+            -storepass "${{ inputs.store_password }}"
+
+          base64 -w 0 keystore.jks > keystore_base64.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: upload-key-bundle
+          path: |
+            upload_certificate.pem
+            keystore.jks
+            keystore_base64.txt
+          retention-days: 1
